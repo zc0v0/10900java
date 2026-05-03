@@ -266,4 +266,75 @@ public class ApiController {
         
         return ResponseEntity.ok(result);
     }
+
+    @PostMapping("/riders")
+    public ResponseEntity<Map<String, Object>> recruitRider(
+            @RequestParam String name,
+            @RequestParam(required = false) String phone,
+            @RequestParam Long districtId,
+            @RequestParam(required = false, defaultValue = "5") Integer maxCapacity,
+            @RequestParam(required = false, defaultValue = "95.0") Double initialScore,
+            @RequestParam(required = false, defaultValue = "AVAILABLE") String statusStr) {
+        
+        try {
+            RiderStatus status = RiderStatus.valueOf(statusStr.toUpperCase());
+            Rider rider = riderService.recruitRider(name, phone, districtId, maxCapacity, initialScore, status);
+            
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("message", "骑手招募成功");
+            result.put("rider", rider);
+            
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "招募失败: " + e.getMessage());
+            return ResponseEntity.badRequest().body(result);
+        }
+    }
+
+    @DeleteMapping("/riders/{id}")
+    public ResponseEntity<Map<String, Object>> fireRider(@PathVariable Long id) {
+        boolean success = riderService.fireRider(id);
+        
+        Map<String, Object> result = new HashMap<>();
+        if (success) {
+            result.put("success", true);
+            result.put("message", "骑手已裁退");
+            return ResponseEntity.ok(result);
+        } else {
+            result.put("success", false);
+            result.put("message", "骑手不存在");
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PutMapping("/riders/{id}/status")
+    public ResponseEntity<Map<String, Object>> updateRiderStatus(
+            @PathVariable Long id,
+            @RequestParam String statusStr) {
+        
+        try {
+            RiderStatus status = RiderStatus.valueOf(statusStr.toUpperCase());
+            Rider rider = riderService.updateRiderStatus(id, status);
+            
+            Map<String, Object> result = new HashMap<>();
+            if (rider != null) {
+                result.put("success", true);
+                result.put("message", "状态已更新");
+                result.put("rider", rider);
+                return ResponseEntity.ok(result);
+            } else {
+                result.put("success", false);
+                result.put("message", "骑手不存在");
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "操作失败: " + e.getMessage());
+            return ResponseEntity.badRequest().body(result);
+        }
+    }
 }

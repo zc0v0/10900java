@@ -14,35 +14,35 @@
             --warning-color: #f59e0b;
             --danger-color: #ef4444;
             --info-color: #3b82f6;
-            --dark-bg: #1a1a2e;
-            --card-bg: #16213e;
-            --text-primary: #e4e4e7;
-            --text-secondary: #a1a1aa;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
         }
 
         body {
-            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            background: var(--bg-color);
             min-height: 100vh;
             color: var(--text-primary);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .navbar {
-            background: rgba(26, 26, 46, 0.95) !important;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-bottom: none;
+            box-shadow: 0 2px 20px rgba(102, 126, 234, 0.3);
         }
 
         .navbar-brand {
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #fff !important;
             font-weight: 700;
             font-size: 1.5rem;
         }
 
         .nav-link {
-            color: var(--text-secondary) !important;
+            color: rgba(255, 255, 255, 0.85) !important;
             transition: all 0.3s ease;
             border-radius: 8px;
             padding: 0.5rem 1rem;
@@ -50,32 +50,33 @@
         }
 
         .nav-link:hover, .nav-link.active {
-            color: var(--primary-color) !important;
-            background: rgba(102, 126, 234, 0.1);
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .card {
             background: var(--card-bg);
-            border: 1px solid rgba(102, 126, 234, 0.15);
+            border: 1px solid var(--border-color);
             border-radius: 16px;
             transition: all 0.3s ease;
             overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
         }
 
         .card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.15);
-            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.2);
         }
 
         .card-header {
             background: transparent;
-            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            border-bottom: 1px solid var(--border-color);
             padding: 1rem 1.5rem;
         }
 
         .stat-card {
-            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(102, 126, 234, 0.05) 100%);
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(102, 126, 234, 0.02) 100%);
             border-left: 4px solid var(--primary-color);
             position: relative;
             overflow: hidden;
@@ -88,7 +89,7 @@
             right: -50%;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.05) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -111,9 +112,7 @@
         .stat-value {
             font-size: 2.5rem;
             font-weight: 700;
-            background: linear-gradient(90deg, #fff, #a1a1aa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--text-primary);
         }
 
         .stat-label {
@@ -133,27 +132,27 @@
         }
 
         .stat-icon.primary {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
             color: var(--primary-color);
         }
 
         .stat-icon.success {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
             color: var(--success-color);
         }
 
         .stat-icon.warning {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.2));
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1));
             color: var(--warning-color);
         }
 
         .stat-icon.danger {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
             color: var(--danger-color);
         }
 
         .stat-icon.info {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.2));
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.1));
             color: var(--info-color);
         }
 
@@ -171,8 +170,8 @@
             box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
         }
 
-        .btn-outline-light {
-            border-color: rgba(228, 228, 231, 0.3);
+        .btn-outline-secondary {
+            border-color: var(--border-color);
             color: var(--text-primary);
             border-radius: 10px;
             padding: 0.625rem 1.25rem;
@@ -180,10 +179,10 @@
             transition: all 0.3s ease;
         }
 
-        .btn-outline-light:hover {
-            background: rgba(228, 228, 231, 0.1);
-            border-color: rgba(228, 228, 231, 0.5);
-            color: var(--text-primary);
+        .btn-outline-secondary:hover {
+            background: var(--bg-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
         }
 
         .btn-success {
@@ -205,6 +204,13 @@
             border-radius: 10px;
         }
 
+        .btn-info {
+            background: linear-gradient(135deg, var(--info-color), #2563eb);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+        }
+
         .table {
             color: var(--text-primary);
             margin-bottom: 0;
@@ -212,12 +218,12 @@
 
         .table > :not(caption) > * > * {
             background: transparent;
-            border-bottom-color: rgba(102, 126, 234, 0.15);
+            border-bottom-color: var(--border-color);
             padding: 1rem;
         }
 
         .table-hover > tbody > tr:hover {
-            background: rgba(102, 126, 234, 0.05);
+            background: rgba(102, 126, 234, 0.03);
         }
 
         .table thead th {
@@ -226,7 +232,7 @@
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-bottom: 1px solid var(--border-color);
         }
 
         .badge {
@@ -237,37 +243,37 @@
         }
 
         .badge-pending {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
             color: var(--warning-color);
             border: 1px solid rgba(245, 158, 11, 0.3);
         }
 
         .badge-assigned {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
             color: var(--info-color);
             border: 1px solid rgba(59, 130, 246, 0.3);
         }
 
         .badge-delivering {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(102, 126, 234, 0.1));
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(102, 126, 234, 0.05));
             color: var(--primary-color);
             border: 1px solid rgba(102, 126, 234, 0.3);
         }
 
         .badge-delivered {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
             color: var(--success-color);
             border: 1px solid rgba(16, 185, 129, 0.3);
         }
 
         .badge-timeout {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
             color: var(--danger-color);
             border: 1px solid rgba(239, 68, 68, 0.3);
         }
 
         .badge-surge {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1));
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
             color: var(--danger-color);
             border: 1px solid rgba(239, 68, 68, 0.3);
             animation: pulse 2s infinite;
@@ -332,20 +338,20 @@
         }
 
         .alert-danger {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
-            color: #fecaca;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.02));
+            color: #991b1b;
             border-left: 4px solid var(--danger-color);
         }
 
         .alert-warning {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
-            color: #fed7aa;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.02));
+            color: #92400e;
             border-left: 4px solid var(--warning-color);
         }
 
         .alert-info {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
-            color: #bfdbfe;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(59, 130, 246, 0.02));
+            color: #1e40af;
             border-left: 4px solid var(--info-color);
         }
 
@@ -365,17 +371,17 @@
         }
 
         .form-select, .form-control {
-            background: rgba(102, 126, 234, 0.05);
-            border: 1px solid rgba(102, 126, 234, 0.2);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
             color: var(--text-primary);
             border-radius: 10px;
         }
 
         .form-select:focus, .form-control:focus {
-            background: rgba(102, 126, 234, 0.1);
+            background: var(--card-bg);
             border-color: var(--primary-color);
             color: var(--text-primary);
-            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
         }
 
         .form-select option {
@@ -388,7 +394,7 @@
         }
 
         .nav-tabs {
-            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-bottom: 1px solid var(--border-color);
         }
 
         .nav-tabs .nav-link {
@@ -410,27 +416,28 @@
         .district-card {
             padding: 1rem;
             border-radius: 12px;
-            background: rgba(102, 126, 234, 0.05);
-            border: 1px solid rgba(102, 126, 234, 0.15);
+            background: rgba(102, 126, 234, 0.02);
+            border: 1px solid var(--border-color);
             transition: all 0.3s ease;
         }
 
         .district-card:hover {
-            background: rgba(102, 126, 234, 0.1);
-            border-color: rgba(102, 126, 234, 0.3);
+            background: rgba(102, 126, 234, 0.05);
+            border-color: rgba(102, 126, 234, 0.2);
         }
 
         .district-card.surge {
-            border-color: rgba(239, 68, 68, 0.5);
-            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.03);
         }
 
         .map-container {
             height: 400px;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.02), rgba(118, 75, 162, 0.02));
             border-radius: 12px;
             position: relative;
             overflow: hidden;
+            border: 1px solid var(--border-color);
         }
 
         .map-overlay {
@@ -466,14 +473,15 @@
 
         .toast {
             background: var(--card-bg);
-            border: 1px solid rgba(102, 126, 234, 0.2);
+            border: 1px solid var(--border-color);
             border-radius: 12px;
             color: var(--text-primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
 
         .toast-header {
             background: transparent;
-            border-bottom: 1px solid rgba(102, 126, 234, 0.15);
+            border-bottom: 1px solid var(--border-color);
             color: var(--text-primary);
         }
 
@@ -533,7 +541,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: rgba(102, 126, 234, 0.2);
+            background-color: var(--border-color);
             transition: .4s;
             border-radius: 30px;
         }
@@ -548,6 +556,7 @@
             background-color: white;
             transition: .4s;
             border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         input:checked + .slider {
@@ -561,6 +570,68 @@
         .chart-container {
             position: relative;
             height: 300px;
+        }
+
+        .text-muted {
+            color: var(--text-secondary) !important;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .dropdown-menu {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .dropdown-item {
+            color: var(--text-primary);
+        }
+
+        .dropdown-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            color: var(--primary-color);
+        }
+
+        .list-group-item {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .list-group-item:hover {
+            background: rgba(102, 126, 234, 0.02);
+        }
+
+        .page-link {
+            background: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .page-link:hover {
+            background: rgba(102, 126, 234, 0.05);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .input-group-text {
+            background: var(--bg-color);
+            border-color: var(--border-color);
+            color: var(--text-secondary);
         }
     </style>
 </head>
@@ -608,11 +679,20 @@
                 </ul>
                 <div class="d-flex align-items-center">
                     <span class="live-indicator"></span>
-                    <span class="me-3 text-success" id="systemStatus">实时监控中</span>
+                    <span class="me-3 text-white" id="systemStatus">实时监控中</span>
                     <label class="switch me-3" title="模拟开关">
                         <input type="checkbox" id="simulationToggle" checked onchange="toggleSimulation()">
                         <span class="slider"></span>
                     </label>
+                    <div class="d-flex align-items-center me-2">
+                        <select class="form-select me-2" id="manualOrderCount" style="width: 80px;">
+                            <option value="1" selected>1单</option>
+                            <option value="5">5单</option>
+                            <option value="10">10单</option>
+                            <option value="20">20单</option>
+                            <option value="50">50单</option>
+                        </select>
+                    </div>
                     <button class="btn btn-primary" onclick="generateManualOrders()">
                         <i class="bi bi-plus-lg me-1"></i>生成订单
                     </button>
@@ -622,6 +702,74 @@
     </nav>
 
     <div class="toast-container" id="toastContainer"></div>
+
+    <div class="modal fade" id="riderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="riderModalTitle">招募骑手</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="riderForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">骑手姓名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="riderName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">联系电话</label>
+                                <input type="text" class="form-control" id="riderPhone">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">所属商圈 <span class="text-danger">*</span></label>
+                                <select class="form-select" id="riderDistrict" required>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">最大订单容量</label>
+                                <input type="number" class="form-control" id="riderCapacity" value="5" min="1" max="20">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">初始评分</label>
+                                <input type="number" class="form-control" id="riderScore" value="95" min="0" max="100" step="0.1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">状态</label>
+                                <select class="form-select" id="riderStatus">
+                                    <option value="AVAILABLE">空闲</option>
+                                    <option value="OFFLINE">离线</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRiderForm()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="fireRiderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">裁员确认</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要裁掉骑手 <strong id="fireRiderName"></strong> 吗？</p>
+                    <p class="text-muted small">该操作将移除该骑手，正在配送的订单会自动重新分配。</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmFireRider()">确认裁员</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="container-fluid px-4 py-4">
         <section id="dashboard" class="section">
@@ -795,7 +943,7 @@
                 <div class="col-xl-3">
                     <div class="card p-4">
                         <div class="text-center">
-                            <div class="stat-icon primary mb-3 mx-auto">
+                            <div class="stat-icon warning mb-3 mx-auto">
                                 <i class="bi bi-hourglass-split"></i>
                             </div>
                             <div class="stat-value" id="orderPendingStat">0</div>
@@ -919,10 +1067,52 @@
 
         <section id="riders" class="section" style="display: none;">
             <div class="row mb-4">
-                <div class="col-lg-12">
+                <div class="col-lg-12 d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">
                         <i class="bi bi-people text-primary me-2"></i>骑手管理
                     </h4>
+                    <button class="btn btn-success" onclick="openAddRiderModal()">
+                        <i class="bi bi-person-plus me-1"></i>招募骑手
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="stat-icon info mb-2 mx-auto">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-value" style="font-size: 1.5rem;" id="allRidersCount">0</div>
+                        <div class="stat-label">总骑手</div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="stat-icon success mb-2 mx-auto">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <div class="stat-value" style="font-size: 1.5rem;" id="availableRidersCount">0</div>
+                        <div class="stat-label">空闲骑手</div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="stat-icon warning mb-2 mx-auto">
+                            <i class="bi bi-person-busy"></i>
+                        </div>
+                        <div class="stat-value" style="font-size: 1.5rem;" id="busyRidersCount">0</div>
+                        <div class="stat-label">忙碌骑手</div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card p-4 text-center">
+                        <div class="stat-icon danger mb-2 mx-auto">
+                            <i class="bi bi-person-x"></i>
+                        </div>
+                        <div class="stat-value" style="font-size: 1.5rem;" id="circuitRidersCount">0</div>
+                        <div class="stat-label">熔断骑手</div>
+                    </div>
                 </div>
             </div>
 

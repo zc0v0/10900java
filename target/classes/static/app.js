@@ -1,6 +1,8 @@
 const API_BASE = '/api';
 let stompClient = null;
 let currentSection = 'dashboard';
+let currentFireRiderId = null;
+let currentFireRiderName = '';
 
 document.addEventListener('DOMContentLoaded', function() {
     initWebSocket();
@@ -149,7 +151,7 @@ async function loadOrders() {
                     <td>${order.riderName || '-'}</td>
                     <td>${getStatusBadge(order.status)}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-light" onclick="viewOrderDetail(${order.id})">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="viewOrderDetail(${order.id})">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -195,7 +197,7 @@ async function loadAllOrders() {
                     <td>${getStatusBadge(order.status)}</td>
                     <td>${formatTime(order.createTime)}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-light" onclick="viewOrderDetail(${order.id})">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="viewOrderDetail(${order.id})">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -237,7 +239,7 @@ async function loadAllOrders() {
                     <td>${getStatusBadge(order.status)}</td>
                     <td>${order.estimatedDeliveryTime || '-'}分钟</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-light" onclick="viewOrderDetail(${order.id})">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="viewOrderDetail(${order.id})">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -260,6 +262,21 @@ async function loadRiders() {
     try {
         const response = await fetch(url);
         const riders = await response.json();
+
+        const allCount = riders.length;
+        const availableCount = riders.filter(r => r.status === 'AVAILABLE' && !r.isCircuitBreakerOpen).length;
+        const busyCount = riders.filter(r => r.status === 'BUSY').length;
+        const circuitCount = riders.filter(r => r.isCircuitBreakerOpen).length;
+
+        const allRidersCountEl = document.getElementById('allRidersCount');
+        const availableRidersCountEl = document.getElementById('availableRidersCount');
+        const busyRidersCountEl = document.getElementById('busyRidersCount');
+        const circuitRidersCountEl = document.getElementById('circuitRidersCount');
+        
+        if (allRidersCountEl) allRidersCountEl.textContent = allCount;
+        if (availableRidersCountEl) availableRidersCountEl.textContent = availableCount;
+        if (busyRidersCountEl) busyRidersCountEl.textContent = busyCount;
+        if (circuitRidersCountEl) circuitRidersCountEl.textContent = circuitCount;
 
         const grid = document.getElementById('ridersGrid');
         if (grid) {
@@ -292,8 +309,14 @@ async function loadRiders() {
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="${getRiderStatusClass(rider)}">${getStatusText(rider)}</span>
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-light" onclick="viewRiderDetail(${rider.id})">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="viewRiderDetail(${rider.id})">
                                     <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="toggleRiderOffline(${rider.id}, '${rider.status}')">
+                                    <i class="bi bi-power"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="openFireRiderModal(${rider.id}, '${rider.name}')">
+                                    <i class="bi bi-trash"></i>
                                 </button>
                             </div>
                         </div>
@@ -322,14 +345,14 @@ async function loadDistrictStatus() {
                                 ${district.isSurge ? '<span class="badge badge-surge">爆单</span>' : ''}
                             </h6>
                             <small class="text-muted">
-                                待处理: ${district.pendingOrders || 0} | 
+                                待处理: ${district.ordersPending || 0} | 
                                 运力: ${district.availableRiders || 0}/${district.totalRiders || 0}
                             </small>
                         </div>
                         <div class="text-end">
                             <div class="progress" style="width: 80px; height: 6px;">
                                 <div class="progress-bar ${district.isSurge ? 'progress-bar-danger' : 'progress-bar-success'}" 
-                                     style="width: ${Math.min(100, (district.pendingOrders || 0) * 10)}%"></div>
+                                     style="width: ${Math.min(100, (district.ordersPending || 0) * 10)}%"></div>
                             </div>
                             <small class="text-muted">${district.orderIntensity?.toFixed(1) || 0}</small>
                         </div>
@@ -488,7 +511,7 @@ async function loadHeatmap() {
                     const distance = Math.abs(row - districtRow) + Math.abs(col - districtCol);
                     if (distance < 3) {
                         const orderIntensity = district.orderIntensity || 0;
-                        const pendingRatio = (district.pendingOrders || 0) / Math.max(1, district.totalRiders || 1);
+                        const pendingRatio = (district.ordersPending || 0) / Math.max(1, district.totalRiders || 1);
                         intensity = Math.min(4, Math.floor(orderIntensity / 20 + pendingRatio));
                     }
                 });
@@ -515,7 +538,7 @@ function loadDistrictRanking(districts) {
                     <span class="badge bg-primary me-2">${index + 1}</span>
                     <div>
                         <h6 class="mb-0">${district.name}</h6>
-                        <small class="text-muted">待处理: ${district.pendingOrders || 0}</small>
+                        <small class="text-muted">待处理: ${district.ordersPending || 0}</small>
                     </div>
                 </div>
                 <div class="text-end">
@@ -535,9 +558,13 @@ async function loadDistricts() {
         const districts = await response.json();
 
         const riderFilter = document.getElementById('riderDistrictFilter');
+        const riderDistrictSelect = document.getElementById('riderDistrict');
         if (riderFilter) {
             riderFilter.innerHTML = '<option value="">全部商圈</option>' +
                 districts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+        }
+        if (riderDistrictSelect) {
+            riderDistrictSelect.innerHTML = districts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
         }
     } catch (error) {
         console.error('加载商圈失败:', error);
@@ -561,8 +588,11 @@ async function toggleSimulation() {
 }
 
 async function generateManualOrders() {
+    const countSelect = document.getElementById('manualOrderCount');
+    const count = countSelect ? parseInt(countSelect.value) : 1;
+    
     try {
-        const response = await fetch(API_BASE + '/simulation/generate?count=5', {
+        const response = await fetch(API_BASE + '/simulation/generate?count=' + count, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -758,4 +788,124 @@ function viewOrderDetail(id) {
 
 function viewRiderDetail(id) {
     showToast('查看骑手', '骑手详情功能开发中', 'info');
+}
+
+function openAddRiderModal() {
+    document.getElementById('riderModalTitle').textContent = '招募骑手';
+    document.getElementById('riderForm').reset();
+    const modal = new bootstrap.Modal(document.getElementById('riderModal'));
+    modal.show();
+}
+
+function openFireRiderModal(riderId, riderName) {
+    currentFireRiderId = riderId;
+    currentFireRiderName = riderName;
+    document.getElementById('fireRiderName').textContent = riderName;
+    const modal = new bootstrap.Modal(document.getElementById('fireRiderModal'));
+    modal.show();
+}
+
+async function confirmFireRider() {
+    if (!currentFireRiderId) return;
+    
+    try {
+        const response = await fetch(API_BASE + '/riders/' + currentFireRiderId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            showToast('裁员成功', '骑手 ' + currentFireRiderName + ' 已裁退', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('fireRiderModal')).hide();
+            loadRiders();
+            loadDashboard();
+        } else {
+            const data = await response.json();
+            showToast('操作失败', data.message || '无法裁退骑手', 'danger');
+        }
+    } catch (error) {
+        console.error('裁退骑手失败:', error);
+        showToast('操作失败', '网络错误', 'danger');
+    }
+}
+
+async function submitRiderForm() {
+    const name = document.getElementById('riderName').value;
+    const phone = document.getElementById('riderPhone').value;
+    const districtId = document.getElementById('riderDistrict').value;
+    const maxCapacity = document.getElementById('riderCapacity').value;
+    const initialScore = document.getElementById('riderScore').value;
+    const statusStr = document.getElementById('riderStatus').value;
+    
+    if (!name || !districtId) {
+        showToast('填写错误', '请填写必填项', 'warning');
+        return;
+    }
+    
+    let url = API_BASE + '/riders?name=' + encodeURIComponent(name) + 
+                '&districtId=' + districtId;
+    
+    if (phone) url += '&phone=' + encodeURIComponent(phone);
+    if (maxCapacity) url += '&maxCapacity=' + maxCapacity;
+    if (initialScore) url += '&initialScore=' + initialScore;
+    if (statusStr) url += '&statusStr=' + statusStr;
+    
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast('招募成功', '骑手 ' + name + ' 已成功招募', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('riderModal')).hide();
+            loadRiders();
+            loadDashboard();
+        } else {
+            showToast('招募失败', data.message, 'danger');
+        }
+    } catch (error) {
+        console.error('招募骑手失败:', error);
+        showToast('操作失败', '网络错误', 'danger');
+    }
+}
+
+async function toggleRiderOffline(riderId, currentStatus) {
+    let newStatus;
+    if (currentStatus === 'OFFLINE') {
+        newStatus = 'AVAILABLE';
+    } else if (currentStatus === 'AVAILABLE') {
+        newStatus = 'OFFLINE';
+    } else {
+        showToast('无法切换', '忙碌中的骑手无法切换状态', 'warning');
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_BASE + '/riders/' + riderId + '/status?statusStr=' + newStatus, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast('状态更新成功', '骑手状态已' + (newStatus === 'OFFLINE' ? '离线' : '上线'), 'success');
+            loadRiders();
+            loadDashboard();
+        } else {
+            showToast('操作失败', data.message, 'danger');
+        }
+    } catch (error) {
+        console.error('切换骑手状态失败:', error);
+        showToast('操作失败', '网络错误', 'danger');
+    }
 }
