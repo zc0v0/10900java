@@ -106,13 +106,20 @@ public class BusinessDistrictService {
         double intensity = district.getOrderIntensity() != null ? district.getOrderIntensity() : 0.0;
         double capacity = district.getCapacityRatio() != null ? district.getCapacityRatio() : 1.0;
 
-        if (intensity > 50.0 || capacity < 0.2) {
+        long pendingOrders = district.getOrdersPending() != null ? district.getOrdersPending() : 0;
+        long deliveringOrders = district.getDeliveringOrders() != null ? district.getDeliveringOrders() : 0;
+        long totalRiders = district.getTotalRiders() != null ? district.getTotalRiders() : 0;
+        
+        long totalActiveOrders = pendingOrders + deliveringOrders;
+        double realIntensity = totalRiders > 0 ? (double) totalActiveOrders / totalRiders * 10 : intensity;
+
+        if (realIntensity > 8.0 || capacity < 0.25) {
             isSurge = true;
             surgeLevel = 3;
-        } else if (intensity > 30.0 || capacity < 0.3) {
+        } else if (realIntensity > 5.0 || capacity < 0.4) {
             isSurge = true;
             surgeLevel = 2;
-        } else if (intensity > 15.0 || capacity < 0.5) {
+        } else if (realIntensity > 2.0 || capacity < 0.6) {
             isSurge = true;
             surgeLevel = 1;
         }

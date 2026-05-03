@@ -237,6 +237,7 @@ public class ApiController {
             @RequestParam(required = false, defaultValue = "10") int count) {
         
         dataSimulationService.generateBatchOrders(count);
+        businessDistrictService.updateDistrictStats();
         
         Map<String, Object> result = new HashMap<>();
         result.put("message", "成功生成 " + count + " 个订单");

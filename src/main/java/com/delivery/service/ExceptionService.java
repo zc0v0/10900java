@@ -11,12 +11,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class ExceptionService {
 
     private static final Logger log = LoggerFactory.getLogger(ExceptionService.class);
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    private static final AtomicInteger eventCounter = new AtomicInteger(0);
 
     @Autowired
     private ExceptionEventRepository exceptionEventRepository;
@@ -42,7 +46,11 @@ public class ExceptionService {
             String businessDistrictName,
             String description) {
 
+        String eventNo = "EVT" + LocalDateTime.now().format(DATE_FORMATTER)
+                + String.format("%04d", eventCounter.incrementAndGet());
+
         ExceptionEvent event = ExceptionEvent.builder()
+                .eventNo(eventNo)
                 .type(type)
                 .severity(severity)
                 .orderId(orderId)
